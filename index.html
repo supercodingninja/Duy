@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrewDay — Collaborative birthday reminders and approved auto-texts</title>
+  <meta name="description" content="CrewDay is a private, invite-only birthday crew app for large groups. Create temporary crews, coordinate reminders, draft personalized birthday texts, require approvals, and archive the celebration.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#101014">
+  <meta name="application-name" content="CrewDay">
+  <meta name="apple-mobile-web-app-title" content="CrewDay">
+  <link rel="canonical" href="https://crewday.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://crewday.app/">
+  <meta property="og:title" content="CrewDay — Never let your people fade">
+  <meta property="og:description" content="Temporary, invite-only birthday crews with smart reminders, gift sparks, and approval-protected auto-texts.">
+  <meta property="og:site_name" content="CrewDay">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CrewDay — Never let your people fade">
+  <meta name="twitter:description" content="Create a private birthday crew, coordinate the moment, approve the text, and make it unforgettable.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "CrewDay",
+        "url": "https://crewday.app/",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "Web",
+        "description": "Private birthday crews for large groups with reminders, gift coordination, and approval-protected birthday texts.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": ["Temporary invite-only crews", "Birthday countdowns", "Personalized draft texts", "Approval required before sending", "Gift idea coordination", "Automatic celebration archives"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "How do private birthday crews work?", "acceptedAnswer": { "@type": "Answer", "text": "A member creates a temporary crew and shares an invite link. Everyone in the crew has equal permissions and can help coordinate the birthday." } },
+          { "@type": "Question", "name": "Can CrewDay send a birthday text automatically?", "acceptedAnswer": { "@type": "Answer", "text": "CrewDay creates a personalized draft, but the text must be approved by a crew member before it is scheduled or sent." } },
+          { "@type": "Question", "name": "Is CrewDay designed for large groups?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Crews can support many members while keeping access private through invite links." } },
+          { "@type": "Question", "name": "What happens after the birthday?", "acceptedAnswer": { "@type": "Answer", "text": "The temporary crew moves into an archive with the celebration history, approved message, gift notes, and member moments." } }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101014;
+      --ink-soft: #34343c;
+      --muted: #6f6f78;
+      --line: #deded8;
+      --paper: #fffdf8;
+      --paper-deep: #f5f1e8;
+      --accent: #ff5c38;
+      --accent-dark: #c83d20;
+      --gold: #f4b942;
+      --green: #177a53;
+      --shadow: 0 24px 80px rgba(16, 16, 20, .12);
+      --shadow-soft: 0 12px 32px rgba(16, 16, 20, .08);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.5;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(16,16,20,.06) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: linear-gradient(to bottom, black, transparent 72%);
+    }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: var(--ink); color: var(--paper); }
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -48px;
+      z-index: 100;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 10px 14px;
+      border-radius: 999px;
+      transition: top .2s ease;
+    }
+    .skip-link:focus { top: 16px; }
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(255,253,248,.82);
+      border-bottom: 1px solid rgba(222,222,216,.78);
+    }
+    .nav {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: inset 0 -8px 16px rgba(255,255,255,.08);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255,255,255,.58);
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-size: 14px;
+      color: var(--ink-soft);
+      padding: 8px 12px;
+      border-radius: 999px;
+      transition: background .2s ease, color .2s ease;
+    }
+    .nav-links a:hover { background: var(--paper-deep); color: var(--ink); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 750;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 10px 24px rgba(16,16,20,.16);
+    }
+    .section {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 72px 20px;
+    }
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(380px, .98fr);
+      align-items: center;
+      gap: 48px;
+      padding-top: 52px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      margin: 0 0 16px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink-soft);
+      background: rgba(255,255,255,.66);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(255,92,56,.12);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 760px;
+      margin-bottom: 18px;
+      font-size: clamp(48px, 7vw, 92px);
+      line-height: .92;
+      letter-spacing: -.075em;
+      font-weight: 850;
+    }
+    .hero-copy > p {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(17px, 1.6vw, 21px);
+      line-height: 1.55;
+      margin-bottom: 26px;
+    }
+    .hero-actions, .footer-cta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .button {
+      border: 0;
+      border-radius: 999px;
+      min-height: 48px;
+      padding: 13px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button:active { transform: translateY(0); }
+    .button-primary {
+      color: var(--paper);
+      background: var(--ink);
+      box-shadow: 0 18px 36px rgba(16,16,20,.18);
+    }
+    .button-primary:hover { background: #000; box-shadow: 0 22px 44px rgba(16,16,20,.22); }
+    .button-secondary {
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .button-accent { color: #fff; background: var(--accent); box-shadow: 0 16px 34px rgba(255,92,56,.24); }
+    .button[disabled] { opacity: .52; cursor: not-allowed; transform: none; }
+    .proof-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 34px;
+      max-width: 680px;
+    }
+    .proof {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.64);
+    }
+    .proof strong { display: block; font-size: 22px; letter-spacing: -.03em; }
+    .proof span { color: var(--muted); font-size: 13px; }
+    .hero-visual {
+      position: relative;
+      min-height: 640px;
+      perspective: 1200px;
+    }
+    .hero-card {
+      position: absolute;
+      border: 1px solid rgba(16,16,20,.1);
+      background: rgba(255,255,255,.86);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+    }
+    .phone-card {
+      inset: 42px 20px 70px 58px;
+      padding: 20px;
+      transform: rotateY(-8deg) rotateX(4deg);
+      transform-style: preserve-3d;
+    }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .avatar-stack { display: flex; align-items: center; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 850;
+      margin-left: -7px;
+      background: var(--ink);
+    }
+    .avatar:first-child { margin-left: 0; }
+    .avatar:nth-child(2) { background: var(--accent); }
+    .avatar:nth-child(3) { background: var(--gold); color: var(--ink); }
+    .avatar-more { background: var(--paper-deep); color: var(--ink); }
+    .mini-label { color: var(--muted); font-size: 12px; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; }
+    .countdown-hero {
+      padding: 24px;
+      border-radius: 22px;
+      background: var(--ink);
+      color: var(--paper);
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .countdown-hero::after {
+      content: "";
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      right: -54px;
+      top: -54px;
+      border-radius: 999px;
+      background: rgba(255,92,56,.32);
+    }
+    .countdown-hero small { color: rgba(255,253,248,.7); font-weight: 700; }
+    .countdown-number { position: relative; z-index: 1; display: block; font-size: 70px; line-height: 1; letter-spacing: -.07em; font-weight: 850; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+    .countdown-hero p { position: relative; z-index: 1; margin: 0; color: rgba(255,253,248,.78); }
+    .message-preview {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #fff;
+    }
+    .message-preview h3 { margin-bottom: 8px; font-size: 16px; }
+    .message-preview p { color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+    .approval-meter { height: 8px; background: var(--paper-deep); border-radius: 999px; overflow: hidden; }
+    .approval-meter span { display: block; height: 100%; width: 68%; background: linear-gradient(90deg, var(--gold), var(--accent)); border-radius: inherit; }
+    .floating-note {
+      right: 0;
+      top: 0;
+      width: min(280px, 58%);
+      padding: 18px;
+      transform: translateZ(80px) rotate(3deg);
+      animation: floaty 5s ease-in-out infinite;
+    }
+    .floating-note strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .floating-note p { color: var(--muted); font-size: 13px; margin: 0; }
+    .floating-approval {
+      left: 0;
+      bottom: 20px;
+      width: min(310px, 70%);
+      padding: 16px;
+      transform: translateZ(100px) rotate(-4deg);
+      animation: floaty 6s ease-in-out infinite reverse;
+    }
+    .approval-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .approval-status strong { font-size: 14px; }
+    .approval-status span { color: var(--green); font-weight: 800; font-size: 13px; }
+    @keyframes floaty { 0%,100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+    .section-heading {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(280px, .55fr);
+      align-items: end;
+      gap: 28px;
+      margin-bottom: 28px;
+    }
+    .section-kicker {
+      color: var(--accent-dark);
+      font-size: 13px;
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(34px, 4.2vw, 58px);
+      line-height: .98;
+      letter-spacing: -.055em;
+      margin-bottom: 0;
+      font-weight: 850;
+    }
+    .section-heading p { color: var(--muted); font-size: 17px; margin: 0; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .feature {
+      min-height: 230px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: rgba(255,255,255,.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .feature:hover { transform: translateY(-4px); box-shadow: var(--shadow-soft); }
+    .feature-number {
+      width: 38px;
+      height: 38px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 850;
+      margin-bottom: 26px;
+    }
+    .feature h3 { margin-bottom: 8px; font-size: 20px; letter-spacing: -.025em; }
+    .feature p { color: var(--muted); font-size: 14px; margin-bottom: 0; }
+    .app-shell {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .panel, .dashboard {
+      border: 1px solid rgba(16,16,20,.11);
+      border-radius: 28px;
+      background: rgba(255,255,255,.78);
+      box-shadow: var(--shadow-soft);
+    }
+    .panel { padding: 20px; position: sticky; top: 88px; }
+    .panel h3, .dashboard h3 { font-size: 18px; letter-spacing: -.02em; margin-bottom: 16px; }
+    .field { display: grid; gap: 7px; margin-bottom: 14px; }
+    .field label { font-size: 13px; color: var(--ink-soft); font-weight: 800; }
+    .field input, .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .field textarea { min-height: 112px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(16,16,20,.08); }
+    .range-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--ink); }
+    .member-count { min-width: 42px; text-align: right; font-weight: 850; font-variant-numeric: tabular-nums; }
+    .invite-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 16px;
+      background: var(--paper-deep);
+      margin: 16px 0;
+    }
+    .invite-link {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      color: var(--ink-soft);
+      padding-left: 4px;
+    }
+    .small-button {
+      border: 0;
+      border-radius: 12px;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 10px 12px;
+    }
+    .dashboard { padding: 20px; min-height: 640px; }
+    .dashboard-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .dashboard-title p { color: var(--muted); margin: 2px 0 0; font-size: 14px; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 999px;
+      background: rgba(23,122,83,.1);
+      color: var(--green);
+      font-weight: 850;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .metric {
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--paper-deep);
+    }
+    .metric span { display: block; color: var(--muted); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .metric strong { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.05em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(340px, 1.1fr);
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+      padding: 18px;
+    }
+    .card-header { display: flex; justify-content: space-between; gap: 12px; align-items: start; margin-bottom: 16px; }
+    .card-header h3 { margin-bottom: 3px; }
+    .card-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .countdown-badge {
+      min-width: 72px;
+      height: 72px;
+      border-radius: 24px;
+      background: var(--ink);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-weight: 850;
+      line-height: 1;
+    }
+    .countdown-badge strong { display: block; font-size: 28px; letter-spacing: -.05em; }
+    .countdown-badge span { font-size: 11px; color: rgba(255,253,248,.7); }
+    .trait-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .trait {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: var(--paper-deep);
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .timeline { display: grid; gap: 10px; }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      margin-top: 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px rgba(255,92,56,.12);
+    }
+    .draft-text {
+      min-height: 174px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      padding: 16px;
+      color: var(--ink-soft);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .draft-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .outline-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 12px 14px;
+      font-weight: 850;
+    }
+    .send-state {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(244,185,66,.16);
+      color: #75520a;
+      font-weight: 750;
+      font-size: 14px;
+    }
+    .send-state.approved { background: rgba(23,122,83,.1); color: var(--green); }
+    .insight-strip {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .insight {
+      border-radius: 14px;
+      background: var(--paper-deep);
+      padding: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .insight strong { display: block; color: var(--ink); font-size: 14px; }
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      overflow: hidden;
+      background: rgba(255,255,255,.72);
+    }
+    .step {
+      padding: 24px;
+      min-height: 230px;
+      position: relative;
+      border-right: 1px solid var(--line);
+    }
+    .step:last-child { border-right: 0; }
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 850;
+      margin-bottom: 28px;
+    }
+    .step h3 { font-size: 21px; letter-spacing: -.025em; margin-bottom: 8px; }
+    .step p { color: var(--muted); font-size: 14px; margin: 0; }
+    .faq-wrap {
+      display: grid;
+      grid-template-columns: minmax(280px, .65fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .faq-list { display: grid; gap: 10px; }
+    details {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.72);
+      padding: 0;
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 17px 18px;
+      font-weight: 850;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--muted); }
+    details[open] summary::after { content: "–"; }
+    details p { color: var(--muted); padding: 0 18px 18px; margin: 0; }
+    .final-cta {
+      margin: 20px;
+      border-radius: 36px;
+      background: var(--ink);
+      color: var(--paper);
+      padding: clamp(36px, 7vw, 84px) 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .final-cta::before, .final-cta::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255,92,56,.22);
+    }
+    .final-cta::before { width: 260px; height: 260px; left: -90px; bottom: -120px; }
+    .final-cta::after { width: 180px; height: 180px; right: -60px; top: -80px; background: rgba(244,185,66,.18); }
+    .final-cta h2 { max-width: 780px; margin: 0 auto 16px; position: relative; }
+    .final-cta p { max-width: 620px; margin: 0 auto 26px; color: rgba(255,253,248,.7); font-size: 18px; position: relative; }
+    .final-cta .button { position: relative; }
+    footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 28px 20px 40px;
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      transition: opacity .2s ease, transform .2s ease;
+      font-weight: 800;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .confetti {
+      position: fixed;
+      width: 9px;
+      height: 14px;
+      top: -20px;
+      z-index: 300;
+      pointer-events: none;
+      animation: fall 1.5s ease-in forwards;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: .2; } }
+    @media (max-width: 1040px) {
+      .hero, .section-heading, .app-shell, .workspace, .faq-wrap { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .hero-visual { min-height: 590px; }
+      .feature-grid, .workflow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .step:nth-child(2) { border-right: 0; }
+      .step:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .panel { position: static; }
+    }
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .section { padding: 52px 16px; }
+      .hero { padding-top: 36px; gap: 30px; }
+      h1 { font-size: clamp(44px, 14vw, 66px); }
+      .proof-row, .feature-grid, .workflow, .metrics, .insight-strip { grid-template-columns: 1fr; }
+      .step { border-right: 0; border-bottom: 1px solid var(--line); min-height: auto; }
+      .step:last-child { border-bottom: 0; }
+      .hero-visual { min-height: 560px; margin: 0 -4px; }
+      .phone-card { inset: 70px 0 84px 0; transform: none; }
+      .floating-note { width: 76%; right: 4px; }
+      .floating-approval { width: 82%; left: 4px; bottom: 4px; }
+      .dashboard-top, footer { flex-direction: column; align-items: flex-start; }
+      .invite-box { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" aria-label="Primary navigation">
+    <nav class="nav">
+      <a class="brand" href="#top" aria-label="CrewDay home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" role="img"><path d="M12 2l2.2 6.2L21 10l-6.8 1.8L12 18l-2.2-6.2L3 10l6.8-1.8L12 2z" fill="currentColor"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" fill="currentColor" opacity=".7"/></svg>
+        </span>
+        <span>CrewDay</span>
+      </a>
+      <div class="nav-links" aria-label="Product sections">
+        <a href="#features">Features</a>
+        <a href="#app">Live demo</a>
+        <a href="#workflow">Flow</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <a class="nav-cta" href="#app">Start a crew</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="section hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse" aria-hidden="true"></span> Temporary birthday crews for large groups</p>
+        <h1 id="hero-title">Never let your people fade.</h1>
+        <p>CrewDay turns birthdays into coordinated moments: create a private invite-only crew, gather the details that matter, draft the perfect text, approve it as a group, and send it at the right second.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#app">Build a birthday crew <span aria-hidden="true">→</span></a>
+          <a class="button button-secondary" href="#workflow">See the experience</a>
+        </div>
+        <div class="proof-row" aria-label="Product highlights">
+          <div class="proof"><strong>0</strong><span>birthdays missed</span></div>
+          <div class="proof"><strong>1 tap</strong><span>approval gate</span></div>
+          <div class="proof"><strong>100%</strong><span>invite-only privacy</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-label="CrewDay product preview">
+        <article class="hero-card floating-note">
+          <strong>Invite link created</strong>
+          <p>crewday.app/j/<span id="heroToken">aurora-482</span></p>
+        </article>
+        <article class="hero-card phone-card">
+          <div class="topline">
+            <div>
+              <div class="mini-label">Next birthday</div>
+              <strong id="heroFriend">Jasmine</strong>
+            </div>
+            <div class="avatar-stack" aria-label="Crew members">
+              <span class="avatar">M</span><span class="avatar">K</span><span class="avatar">A</span><span class="avatar avatar-more">+21</span>
+            </div>
+          </div>
+          <div class="countdown-hero">
+            <small>Countdown</small>
+            <span class="countdown-number" id="heroDays">18</span>
+            <p id="heroDate">Birthday crew in motion</p>
+          </div>
+          <div class="message-preview">
+            <h3>Draft ready for approval</h3>
+            <p id="heroDraft">Happy birthday, Jasmine! Your whole crew is cheering for you today. May this year be full of matcha mornings, vinyl nights, and sunsets that feel like yours.</p>
+            <div class="approval-meter" aria-label="Approval progress"><span></span></div>
+          </div>
+        </article>
+        <article class="hero-card floating-approval">
+          <div class="approval-status">
+            <div><strong>Approval required</strong><br><span id="heroApproval">3 approvals ready</span></div>
+            <span>Protected</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Market-ready feature set</p>
+          <h2 id="features-title">Everything the crew needs. Nothing they don’t.</h2>
+        </div>
+        <p>Equal permissions, private access, shared context, and a send gate that keeps the moment personal.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature"><span class="feature-number">01</span><div><h3>Temporary invite crews</h3><p>Spin up a private link for one celebration, then archive it when the moment passes.</p></div></article>
+        <article class="feature"><span class="feature-number">02</span><div><h3>Smart birthday drafts</h3><p>Turn interests, memories, and crew notes into a message that sounds human.</p></div></article>
+        <article class="feature"><span class="feature-number">03</span><div><h3>Approval-protected sending</h3><p>No text leaves without a member review, so every send stays intentional.</p></div></article>
+        <article class="feature"><span class="feature-number">04</span><div><h3>Gift and ritual sparks</h3><p>Collect ideas, plan surprises, and keep the best traditions ready for next year.</p></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="app" aria-labelledby="app-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Live interactive prototype</p>
+          <h2 id="app-title">Shape the crew. Approve the moment.</h2>
+        </div>
+        <p>This demo stores changes locally in your browser and simulates the full birthday workflow without sending real texts.</p>
+      </div>
+
+      <div class="app-shell">
+        <aside class="panel" aria-labelledby="crew-builder-title">
+          <h3 id="crew-builder-title">Crew builder</h3>
+          <form id="crewForm">
+            <div class="field">
+              <label for="groupName">Temporary crew name</label>
+              <input id="groupName" name="groupName" type="text" value="Jasmine’s 28th" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="friendName">Birthday friend</label>
+              <input id="friendName" name="friendName" type="text" value="Jasmine" autocomplete="off" required>
+            </div>
+            <div class="field">
+              <label for="birthday">Birthday date</label>
+              <input id="birthday" name="birthday" type="date" required>
+            </div>
+            <div class="field">
+              <label for="members">Crew size</label>
+              <div class="range-row">
+                <input id="members" name="members" type="range" min="2" max="200" value="24">
+                <output class="member-count" id="memberCount" for="members">24</output>
+              </div>
+            </div>
+            <div class="field">
+              <label for="traits">What makes them light up?</label>
+              <textarea id="traits" name="traits">matcha, vinyl records, sunset walks, handwritten notes</textarea>
+            </div>
+            <button class="button button-primary" type="submit">Update crew</button>
+          </form>
+          <div class="invite-box" aria-label="Invite link">
+            <span class="invite-link" id="inviteLink">crewday.app/j/aurora-482</span>
+            <button class="small-button" id="copyInvite" type="button">Copy</button>
+          </div>
+          <button class="outline-button" id="resetDemo" type="button">Reset demo</button>
+        </aside>
+
+        <section class="dashboard" aria-labelledby="dashboard-title">
+          <div class="dashboard-top">
+            <div class="dashboard-title">
+              <h3 id="dashboard-title">Crew command center</h3>
+              <p id="crewSubtitle">Jasmine’s 28th • 24 members • invite only</p>
+            </div>
+            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span><span id="crewStatus">Active</span></span>
+          </div>
+
+          <div class="metrics" aria-label="Crew metrics">
+            <div class="metric"><span>Days left</span><strong id="daysLeft">18</strong></div>
+            <div class="metric"><span>Approvals</span><strong id="approvalCount">3</strong></div>
+            <div class="metric"><span>Gift sparks</span><strong id="giftCount">4</strong></div>
+          </div>
+
+          <div class="workspace">
+            <article class="card" aria-labelledby="profile-title">
+              <div class="card-header">
+                <div><h3 id="profile-title">Birthday profile</h3><p id="profileSubheading">The details that make it personal.</p></div>
+                <div class="countdown-badge"><div><strong id="cardDays">18</strong><span>days</span></div></div>
+              </div>
+              <div class="trait-list" id="traitList" aria-label="Gift sparks"></div>
+              <div class="timeline" aria-label="Crew workflow timeline">
+                <div class="timeline-row"><span class="timeline-dot"></span><span>Create the temporary crew and share one private invite link.</span></div>
+                <div class="timeline-row"><span class="timeline-dot" style="background:var(--gold);box-shadow:0 0 0 5px rgba(244,185,66,.14)"></span><span>Gather birthday details, gift ideas, and message context from the crew.</span></div>
+                <div class="timeline-row"><span class="timeline-dot" style="background:var(--green);box-shadow:0 0 0 5px rgba(23,122,83,.12)"></span><span>Approve the draft, schedule the send, and archive the celebration.</span></div>
+              </div>
+            </article>
+
+            <article class="card" aria-labelledby="draft-title">
+              <div class="card-header">
+                <div><h3 id="draft-title">Birthday text studio</h3><p>Drafted automatically. Sent only after approval.</p></div>
+              </div>
+              <div class="draft-text" id="draftText" aria-live="polite"></div>
+              <div class="draft-actions">
+                <button class="outline-button" id="regenerate" type="button">Regenerate draft</button>
+                <button class="button button-accent" id="approveSend" type="button">Approve and schedule</button>
+                <button class="outline-button" id="archiveCrew" type="button">Archive crew</button>
+              </div>
+              <div class="send-state" id="sendState">Awaiting member approval before anything sends.</div>
+              <div class="insight-strip" aria-label="Message insights">
+                <div class="insight"><strong id="toneLabel">Warm</strong>tone</div>
+                <div class="insight"><strong id="personalCount">4</strong>personal details</div>
+                <div class="insight"><strong>9:00 AM</strong>send window</div>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">Designed for the whole group</p>
+          <h2 id="workflow-title">A beautiful ritual, not another admin task.</h2>
+        </div>
+        <p>Equal permissions keep everyone invested while the product handles reminders, drafting, timing, and memory.</p>
+      </div>
+      <div class="workflow">
+        <article class="step"><span class="step-number">1</span><div><h3>Create</h3><p>Name the temporary crew, add the birthday, and generate a private invite link.</p></div></article>
+        <article class="step"><span class="step-number">2</span><div><h3>Gather</h3><p>Members add gift sparks, inside jokes, preferences, and celebration ideas.</p></div></article>
+        <article class="step"><span class="step-number">3</span><div><h3>Approve</h3><p>CrewDay drafts the message and holds it until a member explicitly approves.</p></div></article>
+        <article class="step"><span class="step-number">4</span><div><h3>Archive</h3><p>After the birthday, preserve the message, gifts, and memories for next year.</p></div></article>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="faq-wrap">
+        <div>
+          <p class="section-kicker">SEO-ready answers</p>
+          <h2 id="faq-title">Built to be found, trusted, and remembered.</h2>
+        </div>
+        <div class="faq-list">
+          <details open><summary>How do private birthday crews work?</summary><p>A member creates a temporary crew and shares an invite link. Everyone in the crew has equal permissions and can help coordinate the birthday.</p></details>
+          <details><summary>Can CrewDay send a birthday text automatically?</summary><p>CrewDay creates a personalized draft, but the text must be approved by a crew member before it is scheduled or sent.</p></details>
+          <details><summary>Is CrewDay designed for large groups?</summary><p>Yes. Crews can support many members while keeping access private through invite links.</p></details>
+          <details><summary>What happens after the birthday?</summary><p>The temporary crew moves into an archive with the celebration history, approved message, gift notes, and member moments.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Make every birthday feel personally coordinated.</h2>
+      <p>Private crews. Smart drafts. Approval before sending. This is birthday care at product-market fit.</p>
+      <div class="footer-cta" style="justify-content:center"><a class="button button-accent" href="#app">Launch the live demo</a><a class="button button-secondary" style="background:transparent;color:var(--paper);border-color:rgba(255,253,248,.24)" href="#features">Review features</a></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 CrewDay. Built for the moments that matter.</span>
+    <span>Concept crafted for The Super Coding Ninja™.</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const storageKey = 'crewday-demo-v1';
+      const defaultDate = new Date();
+      defaultDate.setDate(defaultDate.getDate() + 18);
+      const iso = defaultDate.toISOString().slice(0, 10);
+      const starters = [
+        (s) => `Happy birthday, ${s.friendName}! Your whole crew is cheering for you today. May this year bring ${s.traits.slice(0,3).join(', ')}, and a thousand reasons to smile.`,
+        (s) => `${s.friendName}, today is all about you. ${s.groupName} came together because your presence makes every room brighter. We hope this year gives back every bit of joy you give.`,
+        (s) => `Big birthday energy for ${s.friendName}! We saved the best wishes for you: more ${s.traits[0] || 'laughter'}, deeper friendships, brave new memories, and a day that feels unmistakably yours.`,
+        (s) => `Happy birthday, ${s.friendName}. The crew remembers the little things: ${s.traits.join(', ')}. May this next chapter be your clearest, boldest, happiest one yet.`
+      ];
+      const fallback = {
+        groupName: 'Jasmine’s 28th',
+        friendName: 'Jasmine',
+        birthday: iso,
+        members: 24,
+        traits: ['matcha', 'vinyl records', 'sunset walks', 'handwritten notes'],
+        token: 'aurora-482',
+        draftIndex: 0,
+        approved: false,
+        archived: false
+      };
+      let state = load();
+      const $ = (id) => document.getElementById(id);
+      const fields = ['groupName', 'friendName', 'birthday', 'members', 'traits'];
+
+      function load() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey));
+          return saved && saved.friendName ? saved : { ...fallback };
+        } catch { return { ...fallback }; }
+      }
+      function save() { localStorage.setItem(storageKey, JSON.stringify(state)); }
+      function nextBirthday(value) {
+        const today = new Date();
+        const date = new Date(`${value}T12:00:00`);
+        date.setFullYear(today.getFullYear());
+        if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) date.setFullYear(today.getFullYear() + 1);
+        return date;
+      }
+      function daysUntil(value) {
+        const now = new Date();
+        const target = nextBirthday(value);
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.max(0, Math.round((target - start) / 86400000));
+      }
+      function dateLabel(value) {
+        return nextBirthday(value).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+      }
+      function traitArray() {
+        return (state.traits || []).map(x => x.trim()).filter(Boolean);
+      }
+      function draft() {
+        const s = { ...state, traits: traitArray() };
+        return starters[state.draftIndex % starters.length](s);
+      }
+      function toast(message) {
+        const node = $('toast');
+        node.textContent = message;
+        node.classList.add('show');
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => node.classList.remove('show'), 2200);
+      }
+      function confetti() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const colors = ['#ff5c38', '#f4b942', '#101014', '#177a53'];
+        for (let i = 0; i < 28; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti';
+          piece.style.left = `${Math.random() * 100}vw`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = `${Math.random() * .18}s`;
+          document.body.appendChild(piece);
+          setTimeout(() => piece.remove(), 1800);
+        }
+      }
+      function syncForm() {
+        $('groupName').value = state.groupName;
+        $('friendName').value = state.friendName;
+        $('birthday').value = state.birthday;
+        $('members').value = state.members;
+        $('memberCount').value = state.members;
+        $('traits').value = traitArray().join(', ');
+      }
+      function render() {
+        const days = daysUntil(state.birthday);
+        const traits = traitArray();
+        const approvals = state.approved ? Math.max(2, Math.ceil(state.members * .12)) : Math.max(1, Math.floor(state.members * .08));
+        $('heroToken').textContent = state.token;
+        $('heroFriend').textContent = state.friendName;
+        $('heroDays').textContent = days;
+        $('heroDate').textContent = `${dateLabel(state.birthday)} • ${state.groupName}`;
+        $('heroDraft').textContent = draft();
+        $('heroApproval').textContent = `${approvals} approvals ready`;
+        $('inviteLink').textContent = `crewday.app/j/${state.token}`;
+        $('crewSubtitle').textContent = `${state.groupName} • ${state.members} members • invite only`;
+        $('crewStatus').textContent = state.archived ? 'Archived' : 'Active';
+        $('daysLeft').textContent = days;
+        $('cardDays').textContent = days;
+        $('approvalCount').textContent = approvals;
+        $('giftCount').textContent = traits.length;
+        $('personalCount').textContent = traits.length;
+        $('profileSubheading').textContent = `${state.friendName} • ${dateLabel(state.birthday)}`;
+        $('traitList').innerHTML = traits.map(t => `<span class="trait">${escapeHtml(t)}</span>`).join('') || '<span class="trait">Add a gift spark</span>';
+        $('draftText').textContent = draft();
+        $('toneLabel').textContent = state.draftIndex % 2 ? 'Bright' : 'Warm';
+        const sendState = $('sendState');
+        if (state.archived) {
+          sendState.textContent = 'Crew archived. The celebration history is preserved.';
+          sendState.classList.add('approved');
+          $('approveSend').disabled = true;
+        } else if (state.approved) {
+          sendState.textContent = `Approved by a crew member. Scheduled for 9:00 AM on ${dateLabel(state.birthday)}.`;
+          sendState.classList.add('approved');
+          $('approveSend').textContent = 'Approved';
+          $('approveSend').disabled = true;
+        } else {
+          sendState.textContent = 'Awaiting member approval before anything sends.';
+          sendState.classList.remove('approved');
+          $('approveSend').textContent = 'Approve and schedule';
+          $('approveSend').disabled = false;
+        }
+        save();
+      }
+      function escapeHtml(value) {
+        return value.replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+      }
+      $('crewForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        state.groupName = $('groupName').value.trim() || fallback.groupName;
+        state.friendName = $('friendName').value.trim() || fallback.friendName;
+        state.birthday = $('birthday').value || fallback.birthday;
+        state.members = Number($('members').value);
+        state.traits = $('traits').value.split(',').map(x => x.trim()).filter(Boolean);
+        state.approved = false;
+        state.archived = false;
+        render();
+        toast('Crew updated');
+      });
+      $('members').addEventListener('input', () => { $('memberCount').value = $('members').value; });
+      $('copyInvite').addEventListener('click', async () => {
+        const value = `https://crewday.app/j/${state.token}`;
+        try { await navigator.clipboard.writeText(value); toast('Invite link copied'); }
+        catch { toast(value); }
+      });
+      $('regenerate').addEventListener('click', () => {
+        state.draftIndex += 1;
+        state.approved = false;
+        render();
+        toast('New draft ready');
+      });
+      $('approveSend').addEventListener('click', () => {
+        state.approved = true;
+        render();
+        confetti();
+        toast('Birthday text approved');
+      });
+      $('archiveCrew').addEventListener('click', () => {
+        state.archived = true;
+        render();
+        toast('Crew archived');
+      });
+      $('resetDemo').addEventListener('click', () => {
+        localStorage.removeItem(storageKey);
+        state = { ...fallback, birthday: iso };
+        syncForm();
+        render();
+        toast('Demo reset');
+      });
+      syncForm();
+      render();
+    })();
+  </script>
+</body>
+</html>
